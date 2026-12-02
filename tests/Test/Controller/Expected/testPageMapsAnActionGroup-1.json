@@ -1,0 +1,35 @@
+{
+    "page_title": "Report (#1)",
+    "data": [
+        {
+            "title": null,
+            "fields": [
+                {
+                    "element": "field",
+                    "label": "ID",
+                    "value": "1"
+                }
+            ]
+        }
+    ],
+    "actions": {
+        "export": {
+            "title": "Export as PDF",
+            "url": "https://example.com/reports/1/export_pdf",
+            "dropdown_actions": {
+                "export_csv": {
+                    "title": "Export as CSV",
+                    "url": "https://example.com/reports/1/export_csv"
+                },
+                "export_xlsx": {
+                    "title": "Export as XLSX",
+                    "url": "https://example.com/reports/1/export_xlsx"
+                }
+            }
+        },
+        "preview": {
+            "title": "Preview",
+            "url": "https://example.com/reports/1/preview"
+        }
+    }
+}
