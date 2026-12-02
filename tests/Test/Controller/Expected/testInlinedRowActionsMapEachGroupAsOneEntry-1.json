@@ -1,0 +1,82 @@
+{
+    "page_title": "Report",
+    "datagrid_headers": [
+        "ID",
+        "Actions"
+    ],
+    "datagrid_rows": [
+        {
+            "ID": "1",
+            "Actions": {
+                "preview": {
+                    "title": "Preview",
+                    "url": "https://example.com/reports/1/preview"
+                },
+                "publish": {
+                    "title": "Publish",
+                    "url": null
+                },
+                "export": {
+                    "title": "Export as PDF",
+                    "url": "https://example.com/reports/1/export_pdf",
+                    "dropdown_actions": {
+                        "export_csv": {
+                            "title": "Export as CSV",
+                            "url": "https://example.com/reports/1/export_csv"
+                        },
+                        "export_xlsx": {
+                            "title": "Export as XLSX",
+                            "url": "https://example.com/reports/1/export_xlsx"
+                        }
+                    }
+                },
+                "share": {
+                    "title": "Copy link",
+                    "url": "https://example.com/reports/1/share_link",
+                    "dropdown_actions": {
+                        "share_email": {
+                            "title": "Share by email",
+                            "url": "https://example.com/reports/1/share_email"
+                        }
+                    }
+                },
+                "more": {
+                    "title": "More",
+                    "url": null,
+                    "dropdown_actions": {
+                        "archive": {
+                            "title": "Archive",
+                            "url": "https://example.com/reports/1/archive"
+                        }
+                    }
+                },
+                "menu": {
+                    "title": null,
+                    "url": null,
+                    "dropdown_actions": {
+                        "duplicate": {
+                            "title": "Duplicate",
+                            "url": "https://example.com/reports/1/duplicate"
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "global_actions": {
+        "create": {
+            "title": "New report",
+            "url": "https://example.com/reports/new",
+            "dropdown_actions": {
+                "create_from_template": {
+                    "title": "New report from a template",
+                    "url": "https://example.com/reports/new-from-template"
+                }
+            }
+        },
+        "import": {
+            "title": "Import",
+            "url": "https://example.com/reports/import"
+        }
+    }
+}

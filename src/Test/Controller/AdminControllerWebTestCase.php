@@ -254,6 +254,8 @@ abstract class AdminControllerWebTestCase extends AdminWebTestCase
     }
 
     /**
+     * Maps each action by its name, and each action group by its name, see {@see mapActionGroup()}.
+     *
      * @return array<string, array<mixed>>
      */
     protected function mapActions(Crawler $actionsCrawler): array
@@ -261,16 +263,68 @@ abstract class AdminControllerWebTestCase extends AdminWebTestCase
         return Dict\from_entries(
             Type\vec(Type\shape([0 => Type\non_empty_string(), 1 => Type\mixed_dict()]))->coerce(
                 $actionsCrawler->each(
-                    static fn (Crawler $crawler): array => [
-                        Type\non_empty_string()->assert($crawler->attr('data-action-name')),
-                        [
-                            'title' => $crawler->text(normalizeWhitespace: true) !== '' ? $crawler->text(normalizeWhitespace: true) : $crawler->attr('title') ?? '',
-                            'url' => $crawler->attr('href'),
+                    fn (Crawler $crawler): array => $crawler->attr('data-action-group-name') !== null
+                        ? [
+                            Type\non_empty_string()->assert($crawler->attr('data-action-group-name')),
+                            $this->mapActionGroup($crawler),
+                        ]
+                        : [
+                            Type\non_empty_string()->assert($crawler->attr('data-action-name')),
+                            [
+                                'title' => $crawler->text(normalizeWhitespace: true) !== '' ? $crawler->text(normalizeWhitespace: true) : $crawler->attr('title') ?? '',
+                                'url' => $crawler->attr('href'),
+                            ],
                         ],
-                    ],
                 ),
             ),
         );
+    }
+
+    /**
+     * Maps an action group like an action, with the actions of its dropdown inside it.
+     *
+     * The URL is the one of its main action, so null without one. The title is the label of its main action,
+     * else the title attribute of its main action, else the label of the group, which only a group without main action
+     * shows, else null.
+     *
+     * @return array{title: string|null, url: string|null, dropdown_actions: array<string, array<mixed>>}
+     */
+    protected function mapActionGroup(Crawler $actionGroup): array
+    {
+        $mainAction = $actionGroup->filter('[data-action-group-name-main-action]');
+
+        return [
+            'title' => $this->extractActionGroupTitle($actionGroup, $mainAction),
+            'url' => $mainAction->count() > 0 ? $mainAction->attr('href') : null,
+            'dropdown_actions' => $this->mapActions($actionGroup->filter('.dropdown-menu .dropdown-item[data-action-name]')),
+        ];
+    }
+
+    private function extractActionGroupTitle(Crawler $actionGroup, Crawler $mainAction): string|null
+    {
+        if ($mainAction->count() > 0) {
+            $label = $mainAction->text(normalizeWhitespace: true);
+            if ($label !== '') {
+                return $label;
+            }
+
+            $title = $mainAction->attr('title');
+            if ($title !== null && $title !== '') {
+                return $title;
+            }
+        }
+
+        // the toggle of a split button only holds the visually hidden "Toggle dropdown", the one of a group without
+        // main action holds the label of the group.
+        $toggle = $actionGroup->children('.dropdown-toggle:not(.dropdown-toggle-split)');
+        if ($toggle->count() > 0) {
+            $label = $toggle->text(normalizeWhitespace: true);
+            if ($label !== '') {
+                return $label;
+            }
+        }
+
+        return null;
     }
 
     protected function assertPageTitle(string $expectedPageTitle): void
