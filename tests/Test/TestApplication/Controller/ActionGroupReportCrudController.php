@@ -73,8 +73,12 @@ abstract class ActionGroupReportCrudController extends AbstractCrudController
                     ->addMainAction(Action::new('create_report', 'New report')->createAsGlobalAction()->linkToUrl('https://example.com/reports/new'))
                     ->addAction(Action::new('create_from_template', 'New report from a template')->createAsGlobalAction()->linkToUrl('https://example.com/reports/new-from-template')),
             )
+            // rendered as a form, whose button holds the name of the action
+            ->add(Crud::PAGE_INDEX, Action::new('archive_all', 'Archive all')->createAsGlobalAction()->linkToUrl('https://example.com/reports/archive-all')->renderAsForm())
             ->add(Crud::PAGE_DETAIL, self::reportAction('preview', 'Preview'))
-            ->add(Crud::PAGE_DETAIL, self::exportActionGroup());
+            ->add(Crud::PAGE_DETAIL, self::exportActionGroup())
+            // rendered as a form, whose button holds the name of the action
+            ->add(Crud::PAGE_DETAIL, self::reportAction('publish', 'Publish')->renderAsForm());
     }
 
     private static function exportActionGroup(): ActionGroup

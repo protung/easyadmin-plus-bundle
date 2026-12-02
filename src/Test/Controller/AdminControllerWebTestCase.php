@@ -254,6 +254,17 @@ abstract class AdminControllerWebTestCase extends AdminWebTestCase
     }
 
     /**
+     * The actions and the action groups inside the given elements, at any depth, but not the actions of a group, which
+     * {@see mapActionGroup()} maps. An action rendered as a form has its name on the button inside the form, and the
+     * actions of a row of a list shown as a dropdown are nested in its menu, which doesn't show the names of the groups,
+     * so their actions come out one by one.
+     */
+    protected function filterActions(Crawler $container): Crawler
+    {
+        return $container->filterXPath('descendant::*[(@data-action-group-name or @data-action-name) and not(ancestor::*[@data-action-group-name])]');
+    }
+
+    /**
      * Maps each action by its name, and each action group by its name, see {@see mapActionGroup()}.
      *
      * @return array<string, array<mixed>>

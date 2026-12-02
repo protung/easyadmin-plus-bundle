@@ -142,9 +142,7 @@ abstract class NewActionTestCase extends AdminControllerWebTestCase
     /** @return array<string, array<mixed>> */
     protected function extractActions(): array
     {
-        $actionsCrawler = $this->getClient()->getCrawler()->filter('.page-actions')->children();
-
-        return $this->mapActions($actionsCrawler);
+        return $this->mapActions($this->filterActions($this->getClient()->getCrawler()->filter('.page-actions')));
     }
 
     /**

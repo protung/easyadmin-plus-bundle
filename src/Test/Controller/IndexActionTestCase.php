@@ -135,12 +135,7 @@ abstract class IndexActionTestCase extends AdminControllerWebTestCase
         }
 
         if ($cell->matches('.actions')) {
-            // the actions and action groups at any depth, but not the actions inside a group, which the group maps:
-            // the actions shown as a dropdown are nested in its menu, which doesn't show the names of the groups,
-            // so their actions come out one by one, and an action rendered as a form has its name on its button.
-            return $this->mapActions(
-                $cell->filterXPath('descendant::*[(@data-action-group-name or @data-action-name) and not(ancestor::*[@data-action-group-name])]'),
-            );
+            return $this->mapActions($this->filterActions($cell));
         }
 
         if ($cell->matches('.has-switch')) {
@@ -178,9 +173,7 @@ abstract class IndexActionTestCase extends AdminControllerWebTestCase
             return [];
         }
 
-        return $this->mapActions(
-            $globalActions->children('[data-action-group-name], [data-action-name]'),
-        );
+        return $this->mapActions($this->filterActions($globalActions));
     }
 
     /**
