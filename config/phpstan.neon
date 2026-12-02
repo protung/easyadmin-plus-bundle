@@ -39,6 +39,12 @@ parameters:
             identifier: class.notFound
             path: ../src/Field/Configurator/EntityConfigurator.php
             count: 3
+        # TextFilterType is internal in EasyAdmin 4.29 (meant for its TextFilter only), not in EasyAdmin 5
+        -
+            message: '#^Access to constant on internal class EasyCorp\\Bundle\\EasyAdminBundle\\Form\\Filter\\Type\\TextFilterType\.$#'
+            identifier: classConstant.internalClass
+            path: ../src/Filter/ExactTextFilter.php
+            count: 1
         # FieldFactory::getFieldsOfDeniedLayoutContainers() is internal and only exists since EasyAdmin 4.29.18 and 5.10.4, so
         # whether it exists is known for each EasyAdmin version
         -
