@@ -291,11 +291,12 @@ abstract class AdminControllerWebTestCase extends AdminWebTestCase
     /**
      * Maps an action to its title and URL, and to its confirmation when it asks for one.
      *
-     * The title is its label, else its title attribute. The confirmation holds the texts of the modal EasyAdmin shows,
-     * each null when the modal doesn't have it.
+     * The title is its label, else its title attribute. An action holding several labels, such as one rendering a small
+     * form of checkboxes, is titled by the list of them, which its text would run together. The confirmation holds the
+     * texts of the modal EasyAdmin shows, each null when the modal doesn't have it.
      *
      * @return array{
-     *     title: string,
+     *     title: string|non-empty-list<string>,
      *     url: string|null,
      *     action_confirmation?: array{title: string|null, message: string|null, content: string|null, button_label: string|null},
      * }
@@ -303,7 +304,7 @@ abstract class AdminControllerWebTestCase extends AdminWebTestCase
     protected function mapAction(Crawler $action): array
     {
         $mappedAction = [
-            'title' => $action->text(normalizeWhitespace: true) !== '' ? $action->text(normalizeWhitespace: true) : $action->attr('title') ?? '',
+            'title' => $this->extractActionTitle($action),
             'url' => $action->attr('href'),
         ];
 
@@ -317,6 +318,23 @@ abstract class AdminControllerWebTestCase extends AdminWebTestCase
         }
 
         return $mappedAction;
+    }
+
+    /** @return string|non-empty-list<string> */
+    private function extractActionTitle(Crawler $action): string|array
+    {
+        $labels = $action->filter('label');
+        if ($labels->count() > 1) {
+            return Type\non_empty_vec(Type\string())->coerce(
+                $labels->each(
+                    static fn (Crawler $label): string => $label->text(normalizeWhitespace: true),
+                ),
+            );
+        }
+
+        $text = $action->text(normalizeWhitespace: true);
+
+        return $text !== '' ? $text : $action->attr('title') ?? '';
     }
 
     /**
