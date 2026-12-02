@@ -265,7 +265,7 @@ abstract class AdminControllerWebTestCase extends AdminWebTestCase
     }
 
     /**
-     * Maps each action by its name, and each action group by its name, see {@see mapActionGroup()}.
+     * Maps each action by its name, see {@see mapAction()}, and each action group by its name, see {@see mapActionGroup()}.
      *
      * @return array<string, array<mixed>>
      */
@@ -281,14 +281,42 @@ abstract class AdminControllerWebTestCase extends AdminWebTestCase
                         ]
                         : [
                             Type\non_empty_string()->assert($crawler->attr('data-action-name')),
-                            [
-                                'title' => $crawler->text(normalizeWhitespace: true) !== '' ? $crawler->text(normalizeWhitespace: true) : $crawler->attr('title') ?? '',
-                                'url' => $crawler->attr('href'),
-                            ],
+                            $this->mapAction($crawler),
                         ],
                 ),
             ),
         );
+    }
+
+    /**
+     * Maps an action to its title and URL, and to its confirmation when it asks for one.
+     *
+     * The title is its label, else its title attribute. The confirmation holds the texts of the modal EasyAdmin shows,
+     * each null when the modal doesn't have it.
+     *
+     * @return array{
+     *     title: string,
+     *     url: string|null,
+     *     action_confirmation?: array{title: string|null, message: string|null, content: string|null, button_label: string|null},
+     * }
+     */
+    protected function mapAction(Crawler $action): array
+    {
+        $mappedAction = [
+            'title' => $action->text(normalizeWhitespace: true) !== '' ? $action->text(normalizeWhitespace: true) : $action->attr('title') ?? '',
+            'url' => $action->attr('href'),
+        ];
+
+        if ($action->attr('data-action-confirmation') !== null) {
+            $mappedAction['action_confirmation'] = [
+                'title' => $action->attr('data-action-confirmation-title'),
+                'message' => $action->attr('data-action-confirmation-message'),
+                'content' => $action->attr('data-action-confirmation-content'),
+                'button_label' => $action->attr('data-action-confirmation-button'),
+            ];
+        }
+
+        return $mappedAction;
     }
 
     /**
