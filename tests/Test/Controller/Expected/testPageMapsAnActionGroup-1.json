@@ -13,6 +13,10 @@
         }
     ],
     "actions": {
+        "publish": {
+            "title": "Publish",
+            "url": null
+        },
         "export": {
             "title": "Export as PDF",
             "url": "https://example.com/reports/1/export_pdf",

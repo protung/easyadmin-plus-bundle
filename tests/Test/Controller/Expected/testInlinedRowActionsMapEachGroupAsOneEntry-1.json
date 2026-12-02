@@ -64,6 +64,10 @@
         }
     ],
     "global_actions": {
+        "archive_all": {
+            "title": "Archive all",
+            "url": null
+        },
         "create": {
             "title": "New report",
             "url": "https://example.com/reports/new",
