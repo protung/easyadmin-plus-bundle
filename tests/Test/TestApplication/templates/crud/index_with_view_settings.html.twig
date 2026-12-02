@@ -1,0 +1,13 @@
+{% extends '@EasyAdmin/crud/index.html.twig' %}
+
+{# The view settings are shown in a group of their own, ahead of the global actions, outside `.global-actions`. #}
+{% block global_actions %}
+    <div class="view-settings">
+        {% for action in global_actions|filter(action => action.name == 'view_settings') %}
+            {{ include(action.templatePath, {action: action}, with_context: false) }}
+        {% endfor %}
+    </div>
+
+    {% set global_actions = global_actions|filter(action => action.name != 'view_settings') %}
+    {{ parent() }}
+{% endblock global_actions %}

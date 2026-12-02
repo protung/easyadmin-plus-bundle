@@ -161,7 +161,7 @@ final class TestKernel extends SymfonyKernel
 
         $container->extension(
             'twig',
-            [],
+            ['paths' => ['%kernel.project_dir%/templates' => 'TestApplication']],
         );
 
         $container->extension(

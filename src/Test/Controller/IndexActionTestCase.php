@@ -150,6 +150,9 @@ abstract class IndexActionTestCase extends AdminControllerWebTestCase
     }
 
     /**
+     * Each header is its text, else the title of the first element inside it that has one, as a column labelled by an
+     * icon alone names itself in the title of that icon.
+     *
      * @return non-empty-list<string>
      */
     protected function extractDatagridHeaders(): array
@@ -158,9 +161,27 @@ abstract class IndexActionTestCase extends AdminControllerWebTestCase
 
         return Type\non_empty_vec(Type\string())->coerce(
             $datagridHeaders->each(
-                static fn (Crawler $th): string => $th->text(normalizeWhitespace: true),
+                static function (Crawler $th): string {
+                    $text = $th->text(normalizeWhitespace: true);
+                    if ($text !== '') {
+                        return $text;
+                    }
+
+                    $titled = $th->filter('[title]');
+
+                    return $titled->count() > 0 ? $titled->attr('title') ?? '' : '';
+                },
             ),
         );
+    }
+
+    /**
+     * The elements holding the global actions of the list. An application whose index template shows some of them
+     * elsewhere, such as in a group of their own, names those elements too; they are mapped in document order.
+     */
+    protected function globalActionsSelector(): string
+    {
+        return '.global-actions';
     }
 
     /**
@@ -168,7 +189,7 @@ abstract class IndexActionTestCase extends AdminControllerWebTestCase
      */
     protected function extractGlobalActions(): array
     {
-        $globalActions = $this->getClient()->getCrawler()->filter('.global-actions');
+        $globalActions = $this->getClient()->getCrawler()->filter($this->globalActionsSelector());
         if ($globalActions->count() === 0) {
             return [];
         }
