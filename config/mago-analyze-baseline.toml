@@ -237,12 +237,6 @@ count = 5
 [[issues]]
 file = 'src/Field/Configurator/EntityConfigurator.php'
 code = 'redundant-type-comparison'
-message = 'Redundant type assertion: `$queryBuilderCallable` is already `(callable(Doctrine\ORM\QueryBuilder): Doctrine\ORM\QueryBuilder)`.'
-count = 1
-
-[[issues]]
-file = 'src/Field/Configurator/EntityConfigurator.php'
-code = 'redundant-type-comparison'
 message = 'Redundant type assertion: `$targetCrudControllerFqcn` is already `class-string<EasyCorp\Bundle\EasyAdminBundle\Contracts\Controller\CrudControllerInterface<object>>`.'
 count = 1
 
@@ -311,18 +305,6 @@ file = 'src/Orm/EntityPaginator.php'
 code = 'too-many-arguments'
 message = 'Too many arguments provided for method `EasyCorp\Bundle\EasyAdminBundle\Contracts\Orm\EntityPaginatorInterface::getResultsAsJson`.'
 count = 5
-
-[[issues]]
-file = 'src/Test/Controller/AdminControllerWebTestCase.php'
-code = 'less-specific-nested-argument-type'
-message = 'Argument type mismatch for argument #1 of `Protung\EasyAdminPlusBundle\Test\Controller\AdminControllerWebTestCase::extractFieldErrorsTexts`: expected `array<array-key, DOMElement|array<array-key, DOMElement>>`, but provided type `array<array-key, mixed>` is less specific.'
-count = 1
-
-[[issues]]
-file = 'src/Test/Controller/AdminControllerWebTestCase.php'
-code = 'less-specific-nested-argument-type'
-message = 'Argument type mismatch for argument #1 of `Protung\EasyAdminPlusBundle\Test\Controller\AdminControllerWebTestCase::flattenFieldErrors`: expected `array<array-key, DOMElement|array<array-key, DOMElement>>`, but provided type `array<array-key, mixed>` is less specific.'
-count = 1
 
 [[issues]]
 file = 'src/Test/Controller/AdminControllerWebTestCase.php'

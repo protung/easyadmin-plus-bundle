@@ -529,18 +529,6 @@ parameters:
 			path: ../src/Router/AutocompleteActionAdminUrlGenerator.php
 
 		-
-			rawMessage: 'Parameter #1 $fieldErrors of method Protung\EasyAdminPlusBundle\Test\Controller\AdminControllerWebTestCase<TCrudController of EasyCorp\Bundle\EasyAdminBundle\Contracts\Controller\CrudControllerInterface>::extractFieldErrorsTexts() expects array<array<DOMElement>|DOMElement>, array<mixed> given.'
-			identifier: argument.type
-			count: 1
-			path: ../src/Test/Controller/AdminControllerWebTestCase.php
-
-		-
-			rawMessage: 'Parameter #1 $fieldErrors of method Protung\EasyAdminPlusBundle\Test\Controller\AdminControllerWebTestCase<TCrudController of EasyCorp\Bundle\EasyAdminBundle\Contracts\Controller\CrudControllerInterface>::flattenFieldErrors() expects array<array<DOMElement>|DOMElement>, array<mixed> given.'
-			identifier: argument.type
-			count: 1
-			path: ../src/Test/Controller/AdminControllerWebTestCase.php
-
-		-
 			rawMessage: 'Method Protung\EasyAdminPlusBundle\Test\Controller\AdminControllerWebTestCase::assertResponseRedirectsToCrudController() has parameter $crudControllerFqcn with generic interface EasyCorp\Bundle\EasyAdminBundle\Contracts\Controller\CrudControllerInterface but does not specify its types: TEntity'
 			identifier: missingType.generics
 			count: 1
