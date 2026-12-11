@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Protung\EasyAdminPlusBundle\Test\Controller;
 
-use DOMElement;
+use DOMNode;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Option\EA;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Controller\CrudControllerInterface;
@@ -14,6 +14,7 @@ use Psl\Dict;
 use Psl\Iter;
 use Psl\Str;
 use Psl\Type;
+use Psl\Vec;
 use RuntimeException;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\FormField;
@@ -22,10 +23,14 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 use function array_merge;
-use function is_array;
 use function iterator_to_array;
 
 /**
+ * The fields of a form nest as deep as its types, and so do their errors.
+ *
+ * @phpstan-type FormFields array<array-key, FormField|FormFields>
+ * @phpstan-type FieldErrors array<array-key, DOMNode|FieldErrors>
+ * @phpstan-type FieldErrorsTexts array<array-key, string|FieldErrorsTexts>
  * @template TCrudController of CrudControllerInterface
  */
 abstract class AdminControllerWebTestCase extends AdminWebTestCase
@@ -166,50 +171,41 @@ abstract class AdminControllerWebTestCase extends AdminWebTestCase
     }
 
     /**
-     * @param array<DOMElement>|array<array<DOMElement>> $fieldErrors
+     * @param FieldErrors $fieldErrors
      *
-     * @return array<DOMElement>
+     * @return list<DOMNode>
      */
     private function flattenFieldErrors(array $fieldErrors): array
     {
-        $flattenErrors = [];
-        foreach ($fieldErrors as $element) {
-            if (is_array($element)) {
-                $flattenErrors = array_merge($flattenErrors, $this->flattenFieldErrors($element));
-            } else {
-                $flattenErrors[] = $element;
-            }
-        }
-
-        return $flattenErrors;
+        return Vec\flat_map(
+            $fieldErrors,
+            /** @param DOMNode|FieldErrors $element */
+            fn (DOMNode|array $element): array => $element instanceof DOMNode
+                ? [$element]
+                : $this->flattenFieldErrors($element),
+        );
     }
 
     /**
-     * @param array<DOMElement>|array<array<DOMElement>> $fieldErrors
+     * @param FieldErrors $fieldErrors
      *
-     * @return array<array-key, mixed>
+     * @return FieldErrorsTexts
      */
     private function extractFieldErrorsTexts(array $fieldErrors): array
     {
         return Dict\map(
             $fieldErrors,
-            /**
-             * @param array<DOMElement>|DOMElement $element
-             */
-            function (DOMElement|array $element) {
-                if (is_array($element)) {
-                    return $this->extractFieldErrorsTexts($element);
-                }
-
-                return $element->textContent;
-            },
+            /** @param DOMNode|FieldErrors $element */
+            fn (DOMNode|array $element): array|string => $element instanceof DOMNode
+                ? $element->textContent
+                : $this->extractFieldErrorsTexts($element),
         );
     }
 
     /**
-     * @param FormField|array<array-key, FormField>|array<array-key, array<array-key, FormField>> $fields
+     * @param FormField|FormFields $fields
      *
-     * @return array<array-key, mixed>
+     * @return FieldErrors
      */
     protected function mapFieldsErrors(Crawler $crawler, FormField|array $fields): array
     {
@@ -228,7 +224,7 @@ abstract class AdminControllerWebTestCase extends AdminWebTestCase
         return Dict\map(
             $fields,
             /**
-             * @param FormField|array<array-key, FormField> $fields
+             * @param FormField|FormFields $fields
              */
             fn (FormField|array $fields): array => $this->mapFieldsErrors($crawler, $fields),
         );

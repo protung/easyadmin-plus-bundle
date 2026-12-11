@@ -158,11 +158,6 @@ final readonly class EntityConfigurator implements FieldConfiguratorInterface
                 /** @var (callable(QueryBuilder): QueryBuilder)|null $queryBuilderCallable */
                 $queryBuilderCallable = $field->getCustomOption(EntityField::OPTION_QUERY_BUILDER_CALLABLE);
                 if ($queryBuilderCallable !== null) {
-                    invariant(
-                        is_callable($queryBuilderCallable),
-                        Str\format('Query builder callable option is not null or callable.'),
-                    );
-
                     return $queryBuilderCallable($queryBuilder);
                 }
 
