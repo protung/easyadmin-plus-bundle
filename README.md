@@ -55,6 +55,31 @@ Action::new('close')
 
 `ActionsWalker::applyToAllActions($actions, $apply)` calls `$apply` with every action of every page, and passes an action group as a whole, without opening it. Outside a controller, an `ActionsExtensionInterface` for example can use it. In a controller extending `BaseCrudController`, it is `$this->applyToAllActions()`.
 
+## Downloading a file
+
+The trait `FileDownloads` gives a controller that extends one of the base controllers a `sendToDownload()` method. The name of the download can be a translatable message and can contain any character; the ones that aren't allowed in it, such as slashes, are replaced:
+
+```php
+use Protung\EasyAdminPlusBundle\Controller\FileDownloads;
+
+final class InvoiceCrudController extends BaseCrudController
+{
+    use FileDownloads;
+
+    /** @param AdminContext<Invoice> $context */
+    public function download(AdminContext $context): Response
+    {
+        $invoice = $context->getEntity()->getInstance();
+
+        return $this->sendToDownload(
+            file: $this->invoicePdfs->pathOf($invoice), // or an SplFileInfo
+            fileName: t('invoice.file_name', ['%number%' => $invoice->number()]),
+            contentType: 'application/pdf',
+        );
+    }
+}
+```
+
 ## License
 
 This package is licensed using the MIT License.
