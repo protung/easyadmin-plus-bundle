@@ -10,6 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Option\ReplacedFileBehavior;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\ActionConfigDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
@@ -25,6 +26,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Exception\InsufficientEntityPermissionExcept
 use EasyCorp\Bundle\EasyAdminBundle\Factory\ActionFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\FieldFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
+use EasyCorp\Bundle\EasyAdminBundle\Form\Type\FileUploadType;
+use EasyCorp\Bundle\EasyAdminBundle\Form\Type\Model\FileUploadState;
+use EasyCorp\Bundle\EasyAdminBundle\Form\Type\Model\FlysystemFile;
 use EasyCorp\Bundle\EasyAdminBundle\Security\Permission;
 use Generator;
 use Override;
@@ -35,6 +39,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -54,6 +59,20 @@ use function version_compare;
  */
 abstract class BaseCrudDtoController extends BaseCrudController
 {
+    // phpcs:disable
+    /**
+     * A copy of the private AbstractCrudController::$pendingFileChanges of EasyAdmin 5.11.1, for processUploadedFiles().
+     *
+     * The file changes made by processUploadedFiles() while the "edit" and "new" actions
+     * save the entity: the files to delete after the entity is saved and the paths of the
+     * new files. It's null when processUploadedFiles() runs from anywhere else, and then
+     * files are deleted right away.
+     *
+     * @var array{deleted: list<array{callable, File|FlysystemFile}>, storedPaths: list<string>}|null
+     */
+    private ?array $pendingFileChanges = null;
+    // phpcs:enable
+
     /**
      * @return class-string<TDto>
      */
@@ -107,6 +126,8 @@ abstract class BaseCrudDtoController extends BaseCrudController
      *  - it handles boolean switches like EasyAdmin 5.10.3 does, on every EasyAdmin version, except that it only deprecates
      *    the CSRF token ID shared by all switches and only checks the save actions (see isAnySaveActionGranted()) on the
      *    versions where EasyAdmin does.
+     *  - it deletes the files removed in the form after saving the entity like EasyAdmin 5.11.1 does, on that version and
+     *    later (see processUploadedFiles()).
      *
      * A boolean switch on a list saves nothing unless the controller overrides ajaxEdit(): EasyAdmin's refuses the DTO,
      * as it's not an instance of the entity. Use renderAsSwitch(false) to show the value without a switch.
@@ -184,15 +205,24 @@ abstract class BaseCrudDtoController extends BaseCrudController
         $editForm = $this->createEditForm($context->getEntity(), $context->getCrud()->getEditFormOptions(), $context);
         $this->handleFormRequest($editForm, $context->getRequest());
         if ($editForm->isSubmitted() && $editForm->isValid()) {
-            $this->processUploadedFiles($editForm);
+            $this->pendingFileChanges = ['deleted' => [], 'storedPaths' => []];
+            try {
+                $this->processUploadedFiles($editForm);
 
-            $this->updateEntityFromDto($entityInstance, $dto);
+                $this->updateEntityFromDto($entityInstance, $dto);
 
-            $event = new BeforeEntityUpdatedEvent($entityInstance);
-            $this->container->get('event_dispatcher')->dispatch($event);
-            $entityInstance = $event->getEntityInstance();
+                $event = new BeforeEntityUpdatedEvent($entityInstance);
+                $this->container->get('event_dispatcher')->dispatch($event);
+                $entityInstance = $event->getEntityInstance();
 
-            $this->updateEntity($this->container->get('doctrine')->getManagerForClass($context->getEntity()->getFqcn()), $entityInstance);
+                $this->updateEntity($this->container->get('doctrine')->getManagerForClass($context->getEntity()->getFqcn()), $entityInstance);
+            } catch (\Throwable $exception) {
+                // the entity was not saved, so it still refers to the files that the form removed
+                $this->pendingFileChanges = null;
+
+                throw $exception;
+            }
+            $this->deleteFilesAfterSave();
 
             $event = new AfterEntityUpdatedEvent($entityInstance);
             $this->container->get('event_dispatcher')->dispatch($event);
@@ -228,6 +258,8 @@ abstract class BaseCrudDtoController extends BaseCrudController
      *  - it handles the form request like EasyAdmin 5.10 does, on every EasyAdmin version (see handleFormRequest()).
      *  - it refuses a form that has no data after submitting it like EasyAdmin 5.8 does, on every EasyAdmin version, naming
      *    createDto() instead of createEntity().
+     *  - it deletes the files removed in the form after saving the entity like EasyAdmin 5.11.1 does, on that version and
+     *    later (see processUploadedFiles()).
      *
      * In some scenarios, the entityId query param will get left in the generated urls when :
      *  - you click around the admin
@@ -272,14 +304,23 @@ abstract class BaseCrudDtoController extends BaseCrudController
                 throw new \LogicException(sprintf('The "new" form of the "%s" entity has no data after submitting it. When "%s::createDto()" returns null, define the "empty_data" option of the form (e.g. with "Crud::setFormOptions()") to create the entity using the submitted values.', $entityFqcn, static::class));
             }
 
-            $this->processUploadedFiles($newForm);
+            $this->pendingFileChanges = ['deleted' => [], 'storedPaths' => []];
+            try {
+                $this->processUploadedFiles($newForm);
 
-            $entityInstance = $this->createEntityFromDto($entityInstance);
-            $event = new BeforeEntityPersistedEvent($entityInstance);
-            $this->container->get('event_dispatcher')->dispatch($event);
-            $entityInstance = $event->getEntityInstance();
+                $entityInstance = $this->createEntityFromDto($entityInstance);
+                $event = new BeforeEntityPersistedEvent($entityInstance);
+                $this->container->get('event_dispatcher')->dispatch($event);
+                $entityInstance = $event->getEntityInstance();
 
-            $this->persistEntity($this->container->get('doctrine')->getManagerForClass($context->getEntity()->getFqcn()), $entityInstance);
+                $this->persistEntity($this->container->get('doctrine')->getManagerForClass($context->getEntity()->getFqcn()), $entityInstance);
+            } catch (\Throwable $exception) {
+                // the entity was not saved, so it still refers to the files that the form removed
+                $this->pendingFileChanges = null;
+
+                throw $exception;
+            }
+            $this->deleteFilesAfterSave();
 
             $event = new AfterEntityPersistedEvent($entityInstance);
             $this->container->get('event_dispatcher')->dispatch($event);
@@ -435,6 +476,103 @@ abstract class BaseCrudDtoController extends BaseCrudController
         }
 
         return [] === $saveActionNames;
+    }
+
+    /**
+     * A copy of AbstractCrudController::processUploadedFiles() of EasyAdmin 5.11.1, so copy it again when EasyAdmin
+     * changes it. It only runs on that version and later: the older ones run their own, which deletes the removed files
+     * right away, and the one of EasyAdmin 4.29 handles a different form state. phpstan.neon and mago.toml ignore the
+     * errors of its EasyAdmin code.
+     */
+    #[Override]
+    protected function processUploadedFiles(FormInterface $form): void
+    {
+        if (version_compare(EasyAdminBundle::VERSION, '5.11.1', '<')) {
+            parent::processUploadedFiles($form);
+
+            return;
+        }
+
+        /** @var FormInterface $child */
+        foreach ($form as $child) {
+            $config = $child->getConfig();
+
+            if (!$config->getType()->getInnerType() instanceof FileUploadType) {
+                if ($config->getCompound()) {
+                    $this->processUploadedFiles($child);
+                }
+
+                continue;
+            }
+
+            /** @var FileUploadState $state */
+            $state = $config->getAttribute('state');
+
+            if (!$state->isModified()) {
+                continue;
+            }
+
+            $uploadDelete = $config->getOption('upload_delete');
+            $replacedFileBehavior = $config->getOption('replaced_file_behavior');
+
+            foreach ($state->getRemovedFiles() as $file) {
+                $this->deleteFile($uploadDelete, $file);
+            }
+            $state->setCurrentFiles($state->getRemainingFiles());
+
+            if ($state->hasCurrentFiles() && ($state->isDelete() || (!$state->isAddAllowed() && $state->hasUploadedFiles()))) {
+                if ($state->isDelete() || ReplacedFileBehavior::DELETE === $replacedFileBehavior) {
+                    foreach ($state->getCurrentFiles() as $file) {
+                        $this->deleteFile($uploadDelete, $file);
+                    }
+                }
+                $state->setCurrentFiles([]);
+            }
+
+            $filePaths = (array) $child->getData();
+            $uploadDir = $config->getOption('upload_dir');
+            $uploadNew = $config->getOption('upload_new');
+
+            // the form data is already relative to the upload dir and was checked to stay inside
+            // it, so it must be passed as is (removing the upload dir from it again could turn
+            // a safe path into one that leaves the upload dir)
+            foreach ($state->getUploadedFiles() as $index => $file) {
+                $uploadNew($file, $uploadDir, $filePaths[$index]);
+
+                if (null !== $this->pendingFileChanges) {
+                    $this->pendingFileChanges['storedPaths'][] = $uploadDir.$filePaths[$index];
+                }
+            }
+        }
+    }
+
+    /**
+     * In the "edit" and "new" actions, the files removed or replaced in the form are
+     * deleted only after the entity is saved, so they still exist if saving it fails.
+     */
+    private function deleteFile(callable $uploadDelete, File|FlysystemFile $file): void
+    {
+        if (null === $this->pendingFileChanges) {
+            $uploadDelete($file);
+
+            return;
+        }
+
+        $this->pendingFileChanges['deleted'][] = [$uploadDelete, $file];
+    }
+
+    private function deleteFilesAfterSave(): void
+    {
+        $fileChanges = $this->pendingFileChanges;
+        $this->pendingFileChanges = null;
+
+        foreach ($fileChanges['deleted'] ?? [] as [$uploadDelete, $file]) {
+            // a new file stored at the same path (e.g. with ReplacedFileBehavior::KEEP) replaced
+            // this file, so deleting it would delete the new file
+            if (!\in_array($file->getPathname(), $fileChanges['storedPaths'] ?? [], true)) {
+                $uploadDelete($file);
+            }
+        }
     }
     // phpcs:enable
 }

@@ -95,11 +95,12 @@ parameters:
             identifier: method.notFound
             path: ../src/Controller/BaseCrudDtoController.php
             count: 1
+        # and processUploadedFiles() iterates over FileUploadState::getRemovedFiles(), which EasyAdmin 4.29 doesn't have
         -
             message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
             identifier: foreach.nonIterable
             path: ../src/Controller/BaseCrudDtoController.php
-            count: 1
+            count: 2
         # BaseCrudDtoController::handleFormRequest() is a byte-identical copy of EasyAdmin's, so it keeps EasyAdmin's
         # untyped form and nested access to the posted data
         -
@@ -112,6 +113,54 @@ parameters:
             identifier: offsetAccess.nonOffsetAccessible
             path: ../src/Controller/BaseCrudDtoController.php
             count: 1
+        # BaseCrudDtoController copies EasyAdmin's processUploadedFiles(), which keeps EasyAdmin's untyped form and options
+        -
+            message: '#^Method Protung\\EasyAdminPlusBundle\\Controller\\BaseCrudDtoController::processUploadedFiles\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types: TData$#'
+            identifier: missingType.generics
+            path: ../src/Controller/BaseCrudDtoController.php
+            count: 1
+        -
+            message: '#^PHPDoc tag @var for variable \$child contains generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types: TData$#'
+            identifier: missingType.generics
+            path: ../src/Controller/BaseCrudDtoController.php
+            count: 1
+        -
+            message: '#^Parameter \#1 \$uploadDelete of method .+::deleteFile\(\) expects callable\(\): mixed, mixed given\.$#'
+            identifier: argument.type
+            path: ../src/Controller/BaseCrudDtoController.php
+            count: 2
+        -
+            message: '#^Possibly invalid array key type mixed\.$#'
+            identifier: offsetAccess.invalidOffset
+            path: ../src/Controller/BaseCrudDtoController.php
+            count: 2
+        -
+            message: '#^Trying to invoke mixed but it''s not a callable\.$#'
+            identifier: callable.nonCallable
+            path: ../src/Controller/BaseCrudDtoController.php
+            count: 1
+        -
+            message: '#^Binary operation "\." between mixed and mixed results in an error\.$#'
+            identifier: binaryOp.invalid
+            path: ../src/Controller/BaseCrudDtoController.php
+            count: 1
+        # BaseCrudDtoController's copy of processUploadedFiles() only runs since EasyAdmin 5.11.1, EasyAdmin 4.29 has neither
+        # FlysystemFile nor ReplacedFileBehavior nor the methods of FileUploadState that it calls
+        -
+            message: '#EasyCorp\\Bundle\\EasyAdminBundle\\(Form\\Type\\Model\\FlysystemFile|Config\\Option\\ReplacedFileBehavior)#'
+            identifier: class.notFound
+            path: ../src/Controller/BaseCrudDtoController.php
+            count: 4
+        -
+            message: '#^Call to an undefined method EasyCorp\\Bundle\\EasyAdminBundle\\Form\\Type\\Model\\FileUploadState::get(Removed|Remaining)Files\(\)\.$#'
+            identifier: method.notFound
+            path: ../src/Controller/BaseCrudDtoController.php
+            count: 2
+        -
+            message: '#^Parameter \#(2 \$file of method .+::deleteFile|1 \$currentFiles of method .+::setCurrentFiles)\(\) expects .+, mixed given\.$#'
+            identifier: argument.type
+            path: ../src/Controller/BaseCrudDtoController.php
+            count: 2
 
 includes:
     - phpstan-baseline.neon

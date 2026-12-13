@@ -14,4 +14,6 @@ final class NoteDto
     public string|null $title = null;
 
     public bool $pinned = false;
+
+    public string|null $attachment = null;
 }
