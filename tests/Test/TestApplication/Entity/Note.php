@@ -19,4 +19,7 @@ class Note
 
     #[ORM\Column]
     public bool $pinned = false;
+
+    #[ORM\Column(nullable: true)]
+    public string|null $attachment = null;
 }

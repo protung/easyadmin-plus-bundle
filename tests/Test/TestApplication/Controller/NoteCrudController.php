@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Protung\EasyAdminPlusBundle\Tests\Test\TestApplication\Controller;
 
+use EasyCorp\Bundle\EasyAdminBundle\Contracts\Field\FieldInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Override;
@@ -31,7 +32,7 @@ class NoteCrudController extends BaseCrudDtoController
         return NoteDto::class;
     }
 
-    /** @return iterable<BooleanField|TextField> */
+    /** @return iterable<FieldInterface> */
     #[Override]
     public function configureFields(string $pageName): iterable
     {

@@ -31,9 +31,10 @@ trait-name = { enabled = false }
 yoda-conditions = { enabled = false }
 assertion-style = { style = "self" }
 psl-datetime = { enabled = false }
-# BaseCrudDtoController copies EasyAdmin's edit() and new(), which silence a deprecation and use PHP's string functions
+# BaseCrudDtoController copies EasyAdmin's edit(), new() and deleteFilesAfterSave(), which silence a deprecation and use PHP's string and array functions
 no-error-control-operator = { exclude = ["src/Controller/BaseCrudDtoController.php"] }
 psl-string-functions = { exclude = ["src/Controller/BaseCrudDtoController.php"] }
+psl-array-functions = { exclude = ["src/Controller/BaseCrudDtoController.php"] }
 
 [analyzer]
 plugins = ["psl"]
@@ -49,7 +50,7 @@ ignore = [
     # Symfony 6.4 names the parameters of AbstractBundle::loadExtension() $container and $builder, 7.4 and later $configurator and $container
     { code = "incompatible-parameter-name", in = ["src/ProtungEasyAdminPlusBundle.php"] }, # 2 errors on Symfony 6.4
     # Symfony 6.4 types the return of getSubscribedServices() as array<string>, so every class inheriting it from the FlashMessages trait is reported
-    { code = "incompatible-return-type", in = ["tests/Controller/BaseCrudControllerTest.php", "tests/Test/TestApplication/Controller/EmptyFormNoteCrudController.php", "tests/Test/TestApplication/Controller/NoteCrudController.php", "tests/Test/TestApplication/Controller/SaveForbiddenNoteCrudController.php", "tests/Test/TestApplication/Controller/SwitchNoteCrudController.php"] }, # 5 errors on Symfony 6.4
+    { code = "incompatible-return-type", in = ["tests/Controller/BaseCrudControllerTest.php", "tests/Test/TestApplication/Controller/AttachmentNoteCrudController.php", "tests/Test/TestApplication/Controller/EmptyFormNoteCrudController.php", "tests/Test/TestApplication/Controller/NoteCrudController.php", "tests/Test/TestApplication/Controller/SaveForbiddenNoteCrudController.php", "tests/Test/TestApplication/Controller/SwitchNoteCrudController.php"] }, # 6 errors on Symfony 6.4
     # Symfony 6.4 types the return of Crawler::each() as array, 7.4 and later as list<R>
     { code = "invalid-return-statement", in = ["src/Test/Controller/DashboardControllerTestCase.php"] }, # 2 errors on Symfony 6.4
     # askConfirmation() only takes a closure since EasyAdmin 5.10, so its closures are reported before
@@ -73,4 +74,16 @@ ignore = [
     { pattern = "getSaveActionNames", code = "non-existent-method", in = ["src/Controller/BaseCrudDtoController.php"] }, # 1 error before EasyAdmin 5.10.3
     { code = "invalid-iterator", in = ["src/Controller/BaseCrudDtoController.php"] }, # 1 error before EasyAdmin 5.10.3
     { code = "mixed-assignment", in = ["src/Controller/BaseCrudDtoController.php"] }, # 2 errors before EasyAdmin 5.10.3
+    # BaseCrudDtoController copies EasyAdmin's processUploadedFiles(), which keeps EasyAdmin's untyped options of the form
+    { pattern = "child", code = "redundant-docblock-type", in = ["src/Controller/BaseCrudDtoController.php"] }, # 1 error
+    { pattern = "deleteFile", code = "mixed-argument", in = ["src/Controller/BaseCrudDtoController.php"] }, # 2 errors, 3 on EasyAdmin 4
+    { code = "invalid-type-cast", in = ["src/Controller/BaseCrudDtoController.php"] }, # 1 error
+    { code = "invalid-callable", in = ["src/Controller/BaseCrudDtoController.php"] }, # 1 error
+    { code = "mixed-operand", in = ["src/Controller/BaseCrudDtoController.php"] }, # 2 errors
+    # BaseCrudDtoController's copy of processUploadedFiles() only runs since EasyAdmin 5.11.1, EasyAdmin 4.29 has neither FlysystemFile nor ReplacedFileBehavior nor the methods of FileUploadState that it calls
+    { code = "non-existent-class-like", in = ["src/Controller/BaseCrudDtoController.php"] }, # 3 errors on EasyAdmin 4
+    { pattern = "FileUploadState", code = "non-existent-method", in = ["src/Controller/BaseCrudDtoController.php"] }, # 2 errors on EasyAdmin 4
+    { code = "unknown-iterator-type", in = ["src/Controller/BaseCrudDtoController.php"] }, # 1 error on EasyAdmin 4
+    { pattern = "setCurrentFiles", code = "mixed-argument", in = ["src/Controller/BaseCrudDtoController.php"] }, # 1 error on EasyAdmin 4
+    { pattern = "getPathname", code = "invalid-method-access", in = ["src/Controller/BaseCrudDtoController.php"] }, # 1 error on EasyAdmin 4
 ]
