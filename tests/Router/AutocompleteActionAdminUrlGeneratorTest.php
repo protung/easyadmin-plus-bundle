@@ -104,6 +104,7 @@ final class AutocompleteActionAdminUrlGeneratorTest extends CustomActionTestCase
         yield 'route parameter' => [Crud::PAGE_EDIT, new Request(attributes: [EA::ENTITY_ID => '2']), $report, '2'];
         yield 'route parameter named id' => [Crud::PAGE_EDIT, new Request(attributes: ['id' => '2']), $report, '2'];
         yield 'mapped route parameter' => [Crud::PAGE_EDIT, new Request(attributes: ['_route_params' => [EA::ENTITY_ID => '2']]), $report, '2'];
+        yield 'mapped route parameter and one named id' => [Crud::PAGE_EDIT, new Request(attributes: ['id' => '4', '_route_params' => [EA::ENTITY_ID => '2', 'id' => '4']]), $report, '2'];
         yield 'query parameter' => [Crud::PAGE_DETAIL, new Request([EA::ENTITY_ID => '2']), $report, '2'];
         yield 'entity of the context' => [Crud::PAGE_EDIT, new Request(), $report, '3'];
         yield 'not an ID' => [Crud::PAGE_EDIT, new Request(attributes: [EA::ENTITY_ID => $report]), $report, null];

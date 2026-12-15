@@ -5,15 +5,19 @@ declare(strict_types=1);
 namespace Protung\EasyAdminPlusBundle\Tests\Controller;
 
 use Doctrine\ORM\Tools\SchemaTool;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Option\EA;
 use EasyCorp\Bundle\EasyAdminBundle\Event\AfterEntityUpdatedEvent;
+use EasyCorp\Bundle\EasyAdminBundle\Event\BeforeEntityUpdatedEvent;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Protung\EasyAdminPlusBundle\Controller\BaseCrudDtoController;
 use Protung\EasyAdminPlusBundle\Test\Controller\EditActionCrudDtoTestCase;
+use Protung\EasyAdminPlusBundle\Tests\Test\TestApplication\Controller\DisabledFormNoteCrudController;
 use Protung\EasyAdminPlusBundle\Tests\Test\TestApplication\Controller\NoteCrudController;
 use Protung\EasyAdminPlusBundle\Tests\Test\TestApplication\Dto\NoteDto;
 use Protung\EasyAdminPlusBundle\Tests\Test\TestApplication\Entity\Note;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -81,5 +85,28 @@ final class BaseCrudDtoControllerEditTest extends EditActionCrudDtoTestCase
 
         $this->clearObjectManager();
         self::assertSame('Updated', $this->getEntityUnderTest()->title);
+    }
+
+    public function testDisabledFormIsNotSaved(): void
+    {
+        $this->getContainerService(EventDispatcherInterface::class, 'event_dispatcher')->addListener(
+            BeforeEntityUpdatedEvent::class,
+            static function (BeforeEntityUpdatedEvent $event): void {
+                $note = $event->getEntityInstance();
+                self::assertInstanceOf(Note::class, $note);
+                $note->title = 'Saved';
+            },
+        );
+
+        $this->getClient()->request(
+            Request::METHOD_POST,
+            $this->prepareAdminUrl([EA::CRUD_CONTROLLER_FQCN => DisabledFormNoteCrudController::class, EA::ENTITY_ID => 1]),
+            ['ea' => ['newForm' => ['btn' => 'saveAndReturn']]],
+        );
+
+        self::assertResponseStatusCode($this->getClient()->getResponse(), Response::HTTP_OK);
+
+        $this->clearObjectManager();
+        self::assertSame('Original', $this->getEntityUnderTest()->title);
     }
 }
