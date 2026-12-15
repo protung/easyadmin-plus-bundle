@@ -73,8 +73,8 @@ final readonly class AutocompleteActionAdminUrlGenerator
         try {
             return Type\nullable(Type\string())->coerce(
                 $request->attributes->get(EA::ENTITY_ID)
-                    ?? $request->attributes->get('id')
                     ?? $routeParameters[EA::ENTITY_ID]
+                    ?? $request->attributes->get('id')
                     ?? $routeParameters['id']
                     ?? $request->query->get(EA::ENTITY_ID)
                     ?? $entityDto->getPrimaryKeyValue(), // the request of a context that wasn't created for the current request has no ID

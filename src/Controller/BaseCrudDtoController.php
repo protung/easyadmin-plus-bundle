@@ -122,7 +122,7 @@ abstract class BaseCrudDtoController extends BaseCrudController
     /**
      * This method should be identical to the parent edit() method except that:
      *  - it uses updateEntityFromDto($originalEntity, $dto) to update the entity from the DTO.
-     *  - it handles the form request like EasyAdmin 5.10 does, on every EasyAdmin version (see handleFormRequest()).
+     *  - it handles the form request like EasyAdmin 5.11.2 does, on every EasyAdmin version (see handleFormRequest()).
      *  - it handles boolean switches like EasyAdmin 5.10.3 does, on every EasyAdmin version, except that it only deprecates
      *    the CSRF token ID shared by all switches and only checks the save actions (see isAnySaveActionGranted()) on the
      *    versions where EasyAdmin does.
@@ -255,7 +255,7 @@ abstract class BaseCrudDtoController extends BaseCrudController
      * This method should be identical to the parent new() method except that:
      *  - it uses the createDto() method to create a new instance of the DTO instead of the entity.
      *  - it uses createEntityFromDto($dto) to convert the DTO to the entity before persisting it.
-     *  - it handles the form request like EasyAdmin 5.10 does, on every EasyAdmin version (see handleFormRequest()).
+     *  - it handles the form request like EasyAdmin 5.11.2 does, on every EasyAdmin version (see handleFormRequest()).
      *  - it refuses a form that has no data after submitting it like EasyAdmin 5.8 does, on every EasyAdmin version, naming
      *    createDto() instead of createEntity().
      *  - it deletes the files removed in the form after saving the entity like EasyAdmin 5.11.1 does, on that version and
@@ -429,12 +429,18 @@ abstract class BaseCrudDtoController extends BaseCrudController
 
     // phpcs:disable
     /**
-     * A byte-identical copy of the private AbstractCrudController::handleFormRequest() of EasyAdmin 5.10, so copy it
+     * A byte-identical copy of the private AbstractCrudController::handleFormRequest() of EasyAdmin 5.11.2, so copy it
      * again when EasyAdmin changes it. It is used on every EasyAdmin version: the buttons that save a form have the
      * same name in all of them. phpstan.neon ignores the errors of its EasyAdmin code.
      */
     private function handleFormRequest(FormInterface $form, Request $request): void
     {
+        // Symfony marks disabled forms as submitted and valid without checking the CSRF token
+        // or the constraints, and ignores their data, so there's nothing to save
+        if ($form->isDisabled()) {
+            return;
+        }
+
         $form->handleRequest($request);
 
         // browsers don't send disabled fields nor unchecked checkboxes, so a form without a CSRF token

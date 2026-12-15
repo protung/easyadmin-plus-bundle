@@ -12,6 +12,7 @@ use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Protung\EasyAdminPlusBundle\Controller\BaseCrudDtoController;
 use Protung\EasyAdminPlusBundle\Test\Controller\NewActionCrudDtoTestCase;
+use Protung\EasyAdminPlusBundle\Tests\Test\TestApplication\Controller\DisabledFormNoteCrudController;
 use Protung\EasyAdminPlusBundle\Tests\Test\TestApplication\Controller\EmptyFormNoteCrudController;
 use Protung\EasyAdminPlusBundle\Tests\Test\TestApplication\Controller\NoteCrudController;
 use Protung\EasyAdminPlusBundle\Tests\Test\TestApplication\Dto\NoteDto;
@@ -89,6 +90,20 @@ final class BaseCrudDtoControllerNewTest extends NewActionCrudDtoTestCase
             $this->prepareAdminUrl([EA::CRUD_CONTROLLER_FQCN => EmptyFormNoteCrudController::class]),
             ['form' => ['title' => '']],
         );
+    }
+
+    public function testDisabledFormIsNotSaved(): void
+    {
+        $this->getClient()->request(
+            Request::METHOD_POST,
+            $this->prepareAdminUrl([EA::CRUD_CONTROLLER_FQCN => DisabledFormNoteCrudController::class]),
+            ['ea' => ['newForm' => ['btn' => 'saveAndReturn']]],
+        );
+
+        self::assertResponseStatusCode($this->getClient()->getResponse(), Response::HTTP_OK);
+
+        $this->clearObjectManager();
+        self::assertSame([], $this->getEntityManager()->getRepository(Note::class)->findAll());
     }
 
     private function assertNoteWasCreated(): void
