@@ -38,6 +38,7 @@ abstract class BatchDeleteActionTestCase extends BatchActionTestCase
                     EA::BATCH_ACTION_NAME => $this->batchActionName(),
                     EA::ENTITY_FQCN => $this->controllerUnderTest()::getEntityFqcn(),
                     EA::BATCH_ACTION_ENTITY_IDS => $entityIds,
+                    EA::BATCH_ACTION_CSRF_TOKEN => 'not-checked',
                 ],
             );
 
