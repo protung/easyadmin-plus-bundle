@@ -120,6 +120,21 @@ abstract class BaseCrudController extends AbstractCrudController
     /**
      * @param TEntity $entityInstance
      */
+    #[Override]
+    public function deleteEntity(EntityManagerInterface $entityManager, $entityInstance): void
+    {
+        $entityManager->wrapInTransaction(
+            function (EntityManagerInterface $entityManager) use ($entityInstance): void {
+                $this->removeEntity($entityManager, $entityInstance);
+
+                $this->afterDelete($entityInstance);
+            },
+        );
+    }
+
+    /**
+     * @param TEntity $entityInstance
+     */
     protected function afterCreate(object $entityInstance): void
     {
     }
@@ -134,9 +149,25 @@ abstract class BaseCrudController extends AbstractCrudController
     /**
      * @param TEntity $entityInstance
      */
+    protected function afterDelete(object $entityInstance): void
+    {
+    }
+
+    /**
+     * @param TEntity $entityInstance
+     */
     protected function storeEntity(EntityManagerInterface $entityManager, object $entityInstance): void
     {
         $entityManager->persist($entityInstance);
+        $entityManager->flush();
+    }
+
+    /**
+     * @param TEntity $entityInstance
+     */
+    protected function removeEntity(EntityManagerInterface $entityManager, object $entityInstance): void
+    {
+        $entityManager->remove($entityInstance);
         $entityManager->flush();
     }
 
