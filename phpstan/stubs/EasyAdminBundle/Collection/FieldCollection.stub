@@ -1,0 +1,24 @@
+<?php
+
+namespace EasyCorp\Bundle\EasyAdminBundle\Collection;
+
+use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
+
+/**
+ * EasyAdmin only declares the types of the items since 5.13.
+ *
+ * @implements \ArrayAccess<string, FieldDto>
+ * @implements \IteratorAggregate<string, FieldDto>
+ */
+final class FieldCollection implements \ArrayAccess, \Countable, \IteratorAggregate
+{
+    /**
+     * Restated, as the stub would hide EasyAdmin's own docblock.
+     *
+     * @return \ArrayIterator<string, FieldDto>
+     */
+    #[\Override]
+    public function getIterator(): \ArrayIterator
+    {
+    }
+}

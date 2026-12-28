@@ -26,6 +26,8 @@ final readonly class ConfirmationModalActionsExtension implements ActionsExtensi
     /**
      * Before 5.7, EasyAdmin's JavaScript ignores the title attribute and would show its generic title instead,
      * so the {@see ConfirmationModal} is left to be shown as a single message.
+     *
+     * @param AdminContext<*> $context
      */
     #[Override]
     public function supports(AdminContext $context): bool
@@ -33,6 +35,9 @@ final readonly class ConfirmationModalActionsExtension implements ActionsExtensi
         return version_compare(EasyAdminBundle::VERSION, '5.7.0', '>=');
     }
 
+    /**
+     * @param AdminContext<*> $context
+     */
     #[Override]
     public function extend(Actions $actions, AdminContext $context): void
     {

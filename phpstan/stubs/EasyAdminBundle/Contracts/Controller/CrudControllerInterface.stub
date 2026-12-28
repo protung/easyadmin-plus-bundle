@@ -1,0 +1,34 @@
+<?php
+
+namespace EasyCorp\Bundle\EasyAdminBundle\Contracts\Controller;
+
+use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
+use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
+use Symfony\Component\Form\FormBuilderInterface;
+
+/**
+ * @template TEntity of object
+ */
+interface CrudControllerInterface
+{
+    /**
+     * EasyAdmin only declares the type of the form since 5.13.
+     *
+     * @param EntityDto<TEntity>    $entityDto
+     * @param AdminContext<TEntity> $context
+     *
+     * @return FormBuilderInterface<mixed>
+     */
+    public function createEditFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface;
+
+    /**
+     * EasyAdmin only declares the type of the form since 5.13.
+     *
+     * @param EntityDto<TEntity>    $entityDto
+     * @param AdminContext<TEntity> $context
+     *
+     * @return FormBuilderInterface<mixed>
+     */
+    public function createNewFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface;
+}

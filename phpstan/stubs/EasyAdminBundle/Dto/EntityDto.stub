@@ -1,0 +1,12 @@
+<?php
+
+namespace EasyCorp\Bundle\EasyAdminBundle\Dto;
+
+/**
+ * The default of the template is EasyAdmin's since 5.13, also used on the versions before.
+ *
+ * @template TEntity of object = object
+ */
+final class EntityDto implements \Stringable
+{
+}

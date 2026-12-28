@@ -1,0 +1,22 @@
+<?php
+
+namespace EasyCorp\Bundle\EasyAdminBundle\Contracts\Action;
+
+use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
+use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
+
+/**
+ * EasyAdmin leaves out the type of the generic context, so an implementation can neither specify it nor leave it out.
+ */
+interface ActionsExtensionInterface
+{
+    /**
+     * @param AdminContext<*> $context
+     */
+    public function supports(AdminContext $context): bool;
+
+    /**
+     * @param AdminContext<*> $context
+     */
+    public function extend(Actions $actions, AdminContext $context): void;
+}
