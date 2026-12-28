@@ -27,6 +27,13 @@ parameters:
             identifier: argument.type
             path: ../tests/Test/TestApplication/Controller/ConfirmationModalCrudController.php
             count: 2
+        # Since EasyAdmin 5.13, CrudDto::setControllerFqcn() takes a class-string<CrudControllerInterface<object>>, and as its
+        # template is invariant, it refuses a controller of a specific entity
+        -
+            message: '#^Parameter \#1 \$fqcn of method EasyCorp\\Bundle\\EasyAdminBundle\\Dto\\CrudDto::setControllerFqcn\(\) expects class-string<EasyCorp\\Bundle\\EasyAdminBundle\\Contracts\\Controller\\CrudControllerInterface<object>>, ''Protung\\\\EasyAdminPlusBundle\\\\Tests\\\\Test\\\\TestApplication\\\\Controller\\\\RestrictedReportLinkCrudController'' given\.$#'
+            identifier: argument.type
+            path: ../tests/Router/AutocompleteActionAdminUrlGeneratorTest.php
+            count: 1
         # AdminRouteGenerator::usesPrettyUrls() only exists in EasyAdmin 4, EasyAdmin 5 always uses pretty URLs
         -
             message: '#^Call to an undefined method EasyCorp\\Bundle\\EasyAdminBundle\\Router\\AdminRouteGenerator::usesPrettyUrls\(\)\.$#'
@@ -102,28 +109,13 @@ parameters:
             path: ../src/Controller/BaseCrudDtoController.php
             count: 2
         # BaseCrudDtoController::handleFormRequest() is a byte-identical copy of EasyAdmin's, so it keeps EasyAdmin's
-        # untyped form and nested access to the posted data
-        -
-            message: '#^Method Protung\\EasyAdminPlusBundle\\Controller\\BaseCrudDtoController::handleFormRequest\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types: TData$#'
-            identifier: missingType.generics
-            path: ../src/Controller/BaseCrudDtoController.php
-            count: 1
+        # nested access to the posted data
         -
             message: "#^Cannot access offset 'btn' on mixed\\.$#"
             identifier: offsetAccess.nonOffsetAccessible
             path: ../src/Controller/BaseCrudDtoController.php
             count: 1
-        # BaseCrudDtoController copies EasyAdmin's processUploadedFiles(), which keeps EasyAdmin's untyped form and options
-        -
-            message: '#^Method Protung\\EasyAdminPlusBundle\\Controller\\BaseCrudDtoController::processUploadedFiles\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types: TData$#'
-            identifier: missingType.generics
-            path: ../src/Controller/BaseCrudDtoController.php
-            count: 1
-        -
-            message: '#^PHPDoc tag @var for variable \$child contains generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types: TData$#'
-            identifier: missingType.generics
-            path: ../src/Controller/BaseCrudDtoController.php
-            count: 1
+        # BaseCrudDtoController copies EasyAdmin's processUploadedFiles(), which keeps EasyAdmin's untyped options
         -
             message: '#^Parameter \#1 \$uploadDelete of method .+::deleteFile\(\) expects callable\(\): mixed, mixed given\.$#'
             identifier: argument.type
@@ -142,6 +134,13 @@ parameters:
         -
             message: '#^Binary operation "\." between mixed and mixed results in an error\.$#'
             identifier: binaryOp.invalid
+            path: ../src/Controller/BaseCrudDtoController.php
+            count: 1
+        # EasyAdmin's processUploadedFiles() only types its form as FormInterface<mixed> since 5.13, so the copy's type isn't
+        # contravariant with it before
+        -
+            message: '#^Parameter \#1 \$form \(Symfony\\Component\\Form\\FormInterface<mixed>\) of method Protung\\EasyAdminPlusBundle\\Controller\\BaseCrudDtoController::processUploadedFiles\(\) should be contravariant with parameter \$form \(Symfony\\Component\\Form\\FormInterface\) of method EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController<TEntity of object>::processUploadedFiles\(\)$#'
+            identifier: method.childParameterType
             path: ../src/Controller/BaseCrudDtoController.php
             count: 1
         # BaseCrudDtoController's copy of processUploadedFiles() only runs since EasyAdmin 5.11.1, EasyAdmin 4.29 has neither
