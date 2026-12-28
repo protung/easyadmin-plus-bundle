@@ -51,8 +51,6 @@ ignore = [
     { code = "incompatible-parameter-name", in = ["src/ProtungEasyAdminPlusBundle.php"] }, # 2 errors on Symfony 6.4
     # Symfony 6.4 types the return of getSubscribedServices() as array<string>, so every class inheriting it from the FlashMessages trait is reported
     { code = "incompatible-return-type", in = ["tests/Controller/BaseCrudControllerTest.php", "tests/Test/TestApplication/Controller/AttachmentNoteCrudController.php", "tests/Test/TestApplication/Controller/DisabledFormNoteCrudController.php", "tests/Test/TestApplication/Controller/EmptyFormNoteCrudController.php", "tests/Test/TestApplication/Controller/NoteCrudController.php", "tests/Test/TestApplication/Controller/SaveForbiddenNoteCrudController.php", "tests/Test/TestApplication/Controller/SwitchNoteCrudController.php"] }, # 7 errors on Symfony 6.4
-    # Mago doesn't carry TEntity through the bound CrudControllerInterface<TEntity> of TCrudController to getEntityFqcn(): https://github.com/carthage-software/mago/issues/3237
-    { pattern = "findEntityUnderTest", code = "invalid-return-statement", in = ["src/Test/Controller/CustomActionTestCase.php"] }, # 1 error
     # Symfony 6.4 types the return of Crawler::each() as array, 7.4 and later as list<R>
     { code = "invalid-return-statement", in = ["src/Test/Controller/DashboardControllerTestCase.php"] }, # 2 errors on Symfony 6.4
     # askConfirmation() only takes a closure since EasyAdmin 5.10, so its closures are reported before
@@ -83,6 +81,8 @@ ignore = [
     { code = "invalid-type-cast", in = ["src/Controller/BaseCrudDtoController.php"] }, # 1 error
     { code = "invalid-callable", in = ["src/Controller/BaseCrudDtoController.php"] }, # 1 error
     { code = "mixed-operand", in = ["src/Controller/BaseCrudDtoController.php"] }, # 2 errors
+    # BaseCrudDtoController copies the docblocks of EasyAdmin's handleFormRequest() and processUploadedFiles(), whose generic FormInterface comes from PHPStan's stubs, which Mago doesn't read
+    { code = "excess-template-parameter", in = ["src/Controller/BaseCrudDtoController.php"] }, # 3 errors
     # BaseCrudDtoController's copy of processUploadedFiles() only runs since EasyAdmin 5.11.1, EasyAdmin 4.29 has neither FlysystemFile nor ReplacedFileBehavior nor the methods of FileUploadState that it calls
     { code = "non-existent-class-like", in = ["src/Controller/BaseCrudDtoController.php"] }, # 3 errors on EasyAdmin 4
     { pattern = "FileUploadState", code = "non-existent-method", in = ["src/Controller/BaseCrudDtoController.php"] }, # 2 errors on EasyAdmin 4

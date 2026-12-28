@@ -429,9 +429,11 @@ abstract class BaseCrudDtoController extends BaseCrudController
 
     // phpcs:disable
     /**
-     * A byte-identical copy of the private AbstractCrudController::handleFormRequest() of EasyAdmin 5.11.2, so copy it
+     * A byte-identical copy of the private AbstractCrudController::handleFormRequest() of EasyAdmin 5.13.0, so copy it
      * again when EasyAdmin changes it. It is used on every EasyAdmin version: the buttons that save a form have the
      * same name in all of them. phpstan.neon ignores the errors of its EasyAdmin code.
+     *
+     * @param FormInterface<mixed> $form
      */
     private function handleFormRequest(FormInterface $form, Request $request): void
     {
@@ -485,10 +487,12 @@ abstract class BaseCrudDtoController extends BaseCrudController
     }
 
     /**
-     * A copy of AbstractCrudController::processUploadedFiles() of EasyAdmin 5.11.1, so copy it again when EasyAdmin
-     * changes it. It only runs on that version and later: the older ones run their own, which deletes the removed files
-     * right away, and the one of EasyAdmin 4.29 handles a different form state. phpstan.neon and mago.toml ignore the
-     * errors of its EasyAdmin code.
+     * A copy of AbstractCrudController::processUploadedFiles() of EasyAdmin 5.13.0, so copy it again when EasyAdmin
+     * changes it. It only runs on EasyAdmin 5.11.1 and later: the older ones run their own, which deletes the removed
+     * files right away, and the one of EasyAdmin 4.29 handles a different form state. phpstan.neon and mago.toml ignore
+     * the errors of its EasyAdmin code.
+     *
+     * @param FormInterface<mixed> $form
      */
     #[Override]
     protected function processUploadedFiles(FormInterface $form): void
@@ -499,7 +503,7 @@ abstract class BaseCrudDtoController extends BaseCrudController
             return;
         }
 
-        /** @var FormInterface $child */
+        /** @var FormInterface<mixed> $child */
         foreach ($form as $child) {
             $config = $child->getConfig();
 
