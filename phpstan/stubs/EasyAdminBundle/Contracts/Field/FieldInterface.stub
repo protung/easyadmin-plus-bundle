@@ -1,0 +1,20 @@
+<?php
+
+namespace EasyCorp\Bundle\EasyAdminBundle\Contracts\Field;
+
+use Symfony\Component\ExpressionLanguage\Expression;
+
+/**
+ * The setters of EasyAdmin's FieldTrait, which every field of EasyAdmin uses. A field that implements the interface
+ * without the trait doesn't have them.
+ *
+ * @method self setPermission(string|Expression $permission)
+ * @method self hideWhenUpdating()
+ * @method self onlyWhenUpdating()
+ * @method self setDisabled(bool $disabled = true)
+ * @method self setFormTypeOption(string $optionName, mixed $optionValue)
+ * @method self setColumns(int|string $cols)
+ */
+interface FieldInterface
+{
+}

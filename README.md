@@ -80,6 +80,27 @@ final class InvoiceCrudController extends BaseCrudController
 }
 ```
 
+## PHPStan stubs for EasyAdmin
+
+`phpstan/extension.neon` holds stubs that refine EasyAdmin's types where they are missing or too narrow for code that uses it. Include it in your PHPStan configuration, together with the extension of [phpstan/phpstan-symfony](https://github.com/phpstan/phpstan-symfony), whose stubs declare `FormBuilderInterface` and `AbstractController`:
+
+```neon
+includes:
+    - vendor/phpstan/phpstan-symfony/extension.neon
+    - vendor/protung/easyadmin-plus-bundle/phpstan/extension.neon
+```
+
+They give:
+
+- the context of an `ActionsExtensionInterface` as `AdminContext<*>`, and the entity of `FilterInterface::apply()` as `EntityDto<*>` instead of `EntityDto<object>`, which refuses the DTO of a specific entity;
+- the controller of `CrudDto` as `class-string<CrudControllerInterface<*>>`, which since EasyAdmin 5.13 is `CrudControllerInterface<object>` and refuses a specific controller;
+- the dashboard of `AdminContextInterface::getDashboardControllerFqcn()` as a class-string;
+- before EasyAdmin 5.13, the types of the items of `FieldCollection` and `FilterCollection` and the type of the form builders of `CrudControllerInterface`, and on EasyAdmin 4 the type of the context of `AbstractCrudController::getRedirectResponseAfterSave()`;
+- the default of the template of `AdminContext`, `AdminContextInterface` and `EntityDto` that EasyAdmin 5.13 added, also on the versions before;
+- the setters of EasyAdmin's `FieldTrait` (`setPermission()`, `hideWhenUpdating()`, `onlyWhenUpdating()`, `setDisabled()`, `setFormTypeOption()` and `setColumns()`) on `FieldInterface`. Every field of EasyAdmin uses the trait, but a field of your own that implements the interface without it doesn't have them.
+
+PHPStan only resolves the classes a stub names if some stub declares them, so the extension also has empty stubs of the other EasyAdmin classes these refer to and of Symfony's `Expression`. Remove your own stubs of any class the extension stubs: PHPStan refuses a class declared twice.
+
 ## License
 
 This package is licensed using the MIT License.

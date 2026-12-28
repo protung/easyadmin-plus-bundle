@@ -1,0 +1,24 @@
+<?php
+
+namespace EasyCorp\Bundle\EasyAdminBundle\Collection;
+
+use EasyCorp\Bundle\EasyAdminBundle\Dto\FilterDto;
+
+/**
+ * EasyAdmin only declares the types of the items since 5.13.
+ *
+ * @implements \ArrayAccess<string, FilterDto>
+ * @implements \IteratorAggregate<string, FilterDto>
+ */
+final class FilterCollection implements \ArrayAccess, \Countable, \IteratorAggregate
+{
+    /**
+     * Restated, as the stub would hide EasyAdmin's own docblock.
+     *
+     * @return \ArrayIterator<string, FilterDto>
+     */
+    #[\Override]
+    public function getIterator(): \ArrayIterator
+    {
+    }
+}

@@ -1,0 +1,26 @@
+<?php
+
+namespace EasyCorp\Bundle\EasyAdminBundle\Dto;
+
+use EasyCorp\Bundle\EasyAdminBundle\Contracts\Controller\CrudControllerInterface;
+
+/**
+ * Since 5.13, EasyAdmin types the controller as CrudControllerInterface<object>, whose invariant template refuses the
+ * controller of a specific entity.
+ */
+final class CrudDto
+{
+    /**
+     * @return class-string<CrudControllerInterface<*>>|null
+     */
+    public function getControllerFqcn(): ?string
+    {
+    }
+
+    /**
+     * @param class-string<CrudControllerInterface<*>> $fqcn
+     */
+    public function setControllerFqcn(string $fqcn): void
+    {
+    }
+}

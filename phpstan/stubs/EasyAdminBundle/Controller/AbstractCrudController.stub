@@ -1,0 +1,25 @@
+<?php
+
+namespace EasyCorp\Bundle\EasyAdminBundle\Controller;
+
+use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
+use EasyCorp\Bundle\EasyAdminBundle\Contracts\Controller\CrudControllerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+
+/**
+ * @template TEntity of object
+ *
+ * @implements CrudControllerInterface<TEntity>
+ */
+abstract class AbstractCrudController extends AbstractController implements CrudControllerInterface
+{
+    /**
+     * EasyAdmin 4 leaves out the type of the context. The return type is mixed here only because stubs can't name
+     * classes that no stub declares.
+     *
+     * @param AdminContext<TEntity> $context
+     */
+    protected function getRedirectResponseAfterSave(AdminContext $context, string $action): mixed
+    {
+    }
+}

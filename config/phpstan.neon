@@ -15,25 +15,12 @@ parameters:
             message: '#^Method Protung\\EasyAdminPlusBundle\\Test\\Controller\\DashboardControllerTestCase::extractMenuItems(BeforeEasyAdmin53)?\(\) should return .+ but returns array\.$#'
             identifier: return.type
             path: ../src/Test/Controller/DashboardControllerTestCase.php
-        # EasyAdmin's ActionsExtensionInterface leaves out the types of the generic AdminContext, so an implementation
-        # can neither specify them (not contravariant) nor leave them out
-        -
-            identifier: missingType.generics
-            path: ../src/Action/ConfirmationModalActionsExtension.php
-            count: 2
         # askConfirmation() only takes a closure since EasyAdmin 5.10, so its closures are reported before
         -
             message: '#^Parameter \#1 \$confirmation of method EasyCorp\\Bundle\\EasyAdminBundle\\Config\\Action::askConfirmation\(\) expects bool\|string\|Symfony\\Contracts\\Translation\\TranslatableInterface, Closure given\.$#'
             identifier: argument.type
             path: ../tests/Test/TestApplication/Controller/ConfirmationModalCrudController.php
             count: 2
-        # Since EasyAdmin 5.13, CrudDto::setControllerFqcn() takes a class-string<CrudControllerInterface<object>>, and as its
-        # template is invariant, it refuses a controller of a specific entity
-        -
-            message: '#^Parameter \#1 \$fqcn of method EasyCorp\\Bundle\\EasyAdminBundle\\Dto\\CrudDto::setControllerFqcn\(\) expects class-string<EasyCorp\\Bundle\\EasyAdminBundle\\Contracts\\Controller\\CrudControllerInterface<object>>, ''Protung\\\\EasyAdminPlusBundle\\\\Tests\\\\Test\\\\TestApplication\\\\Controller\\\\RestrictedReportLinkCrudController'' given\.$#'
-            identifier: argument.type
-            path: ../tests/Router/AutocompleteActionAdminUrlGeneratorTest.php
-            count: 1
         # AdminRouteGenerator::usesPrettyUrls() only exists in EasyAdmin 4, EasyAdmin 5 always uses pretty URLs
         -
             message: '#^Call to an undefined method EasyCorp\\Bundle\\EasyAdminBundle\\Router\\AdminRouteGenerator::usesPrettyUrls\(\)\.$#'
@@ -169,3 +156,4 @@ includes:
     - ../vendor/phpstan/phpstan-strict-rules/rules.neon
     - ../vendor/phpstan/phpstan-symfony/extension.neon
     - ../vendor/php-standard-library/phpstan-extension/extension.neon
+    - ../phpstan/extension.neon

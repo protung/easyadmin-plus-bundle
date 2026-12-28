@@ -1,0 +1,7 @@
+<?php
+
+namespace EasyCorp\Bundle\EasyAdminBundle\Contracts\Controller;
+
+interface DashboardControllerInterface
+{
+}

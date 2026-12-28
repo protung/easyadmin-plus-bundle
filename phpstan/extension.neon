@@ -1,0 +1,21 @@
+# Stubs that refine the types of EasyAdmin for PHPStan. They need phpstan/phpstan-symfony's extension too, whose stubs declare FormBuilderInterface and AbstractController.
+parameters:
+    stubFiles:
+        - stubs/EasyAdminBundle/Collection/FieldCollection.stub
+        - stubs/EasyAdminBundle/Collection/FilterCollection.stub
+        - stubs/EasyAdminBundle/Config/Actions.stub
+        - stubs/EasyAdminBundle/Config/KeyValueStore.stub
+        - stubs/EasyAdminBundle/Context/AdminContext.stub
+        - stubs/EasyAdminBundle/Contracts/Action/ActionsExtensionInterface.stub
+        - stubs/EasyAdminBundle/Contracts/Context/AdminContextInterface.stub
+        - stubs/EasyAdminBundle/Contracts/Controller/CrudControllerInterface.stub
+        - stubs/EasyAdminBundle/Contracts/Controller/DashboardControllerInterface.stub
+        - stubs/EasyAdminBundle/Contracts/Field/FieldInterface.stub
+        - stubs/EasyAdminBundle/Contracts/Filter/FilterInterface.stub
+        - stubs/EasyAdminBundle/Controller/AbstractCrudController.stub
+        - stubs/EasyAdminBundle/Dto/CrudDto.stub
+        - stubs/EasyAdminBundle/Dto/EntityDto.stub
+        - stubs/EasyAdminBundle/Dto/FieldDto.stub
+        - stubs/EasyAdminBundle/Dto/FilterDataDto.stub
+        - stubs/EasyAdminBundle/Dto/FilterDto.stub
+        - stubs/Symfony/Component/ExpressionLanguage/Expression.stub

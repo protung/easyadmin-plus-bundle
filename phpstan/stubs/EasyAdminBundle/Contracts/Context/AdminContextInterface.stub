@@ -1,0 +1,18 @@
+<?php
+
+namespace EasyCorp\Bundle\EasyAdminBundle\Contracts\Context;
+
+use EasyCorp\Bundle\EasyAdminBundle\Contracts\Controller\DashboardControllerInterface;
+
+/**
+ * The default of the template is EasyAdmin's since 5.13, also used on the versions before.
+ *
+ * @template TEntity of object = object
+ */
+interface AdminContextInterface
+{
+    /**
+     * @return class-string<DashboardControllerInterface>
+     */
+    public function getDashboardControllerFqcn(): string;
+}

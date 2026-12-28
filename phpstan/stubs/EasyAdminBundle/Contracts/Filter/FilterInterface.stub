@@ -1,0 +1,19 @@
+<?php
+
+namespace EasyCorp\Bundle\EasyAdminBundle\Contracts\Filter;
+
+use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\FilterDataDto;
+
+/**
+ * EasyAdmin types the entity as EntityDto<object>, whose invariant template refuses the DTO of a specific entity.
+ * The query builder is mixed here only because stubs can't name classes that no stub declares.
+ */
+interface FilterInterface extends \Stringable
+{
+    /**
+     * @param EntityDto<*> $entityDto
+     */
+    public function apply(mixed $queryBuilder, FilterDataDto $filterDataDto, ?FieldDto $fieldDto, EntityDto $entityDto): void;
+}
