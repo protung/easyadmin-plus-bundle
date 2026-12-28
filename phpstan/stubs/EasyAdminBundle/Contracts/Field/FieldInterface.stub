@@ -3,16 +3,33 @@
 namespace EasyCorp\Bundle\EasyAdminBundle\Contracts\Field;
 
 use Symfony\Component\ExpressionLanguage\Expression;
+use Symfony\Contracts\Translation\TranslatableInterface;
 
 /**
  * The setters of EasyAdmin's FieldTrait, which every field of EasyAdmin uses. A field that implements the interface
  * without the trait doesn't have them.
  *
  * @method self setPermission(string|Expression $permission)
+ * @method self hideOnDetail()
+ * @method self hideOnForm()
+ * @method self hideOnIndex()
+ * @method self hideWhenCreating()
  * @method self hideWhenUpdating()
+ * @method self onlyOnDetail()
+ * @method self onlyOnForms()
+ * @method self onlyOnIndex()
+ * @method self onlyWhenCreating()
  * @method self onlyWhenUpdating()
+ * @method self setRequired(bool $isRequired)
  * @method self setDisabled(bool $disabled = true)
+ * @method self setEmptyData(mixed $emptyData = null)
+ * @method self setHelp(TranslatableInterface|string $help)
+ * @method self setFormType(string $formTypeFqcn)
  * @method self setFormTypeOption(string $optionName, mixed $optionValue)
+ * @method self setFormTypeOptions(array<string, mixed> $options)
+ * @method self setFormTypeOptionIfNotSet(string $optionName, mixed $optionValue)
+ * @method self setCustomOption(string $optionName, mixed $optionValue)
+ * @method self setCustomOptions(array<string, mixed> $options)
  * @method self setColumns(int|string $cols)
  */
 interface FieldInterface

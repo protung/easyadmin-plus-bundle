@@ -19,3 +19,4 @@ parameters:
         - stubs/EasyAdminBundle/Dto/FilterDataDto.stub
         - stubs/EasyAdminBundle/Dto/FilterDto.stub
         - stubs/Symfony/Component/ExpressionLanguage/Expression.stub
+        - stubs/Symfony/Contracts/Translation/TranslatableInterface.stub
