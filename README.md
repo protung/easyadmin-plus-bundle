@@ -97,9 +97,9 @@ They give:
 - the dashboard of `AdminContextInterface::getDashboardControllerFqcn()` as a class-string;
 - before EasyAdmin 5.13, the types of the items of `FieldCollection` and `FilterCollection` and the type of the form builders of `CrudControllerInterface`, and on EasyAdmin 4 the type of the context of `AbstractCrudController::getRedirectResponseAfterSave()`;
 - the default of the template of `AdminContext`, `AdminContextInterface` and `EntityDto` that EasyAdmin 5.13 added, also on the versions before;
-- the setters of EasyAdmin's `FieldTrait` (`setPermission()`, `hideWhenUpdating()`, `onlyWhenUpdating()`, `setDisabled()`, `setFormTypeOption()` and `setColumns()`) on `FieldInterface`. Every field of EasyAdmin uses the trait, but a field of your own that implements the interface without it doesn't have them.
+- the setters of EasyAdmin's `FieldTrait` on `FieldInterface`: `setPermission()`, the ones that show or hide the field on a page (`hideOnDetail()`, `hideOnForm()`, `hideOnIndex()`, `hideWhenCreating()`, `hideWhenUpdating()`, `onlyOnDetail()`, `onlyOnForms()`, `onlyOnIndex()`, `onlyWhenCreating()`, `onlyWhenUpdating()`), the form ones (`setRequired()`, `setDisabled()`, `setEmptyData()`, `setHelp()`, `setFormType()`, `setFormTypeOption()`, `setFormTypeOptions()`, `setFormTypeOptionIfNotSet()`, `setCustomOption()`, `setCustomOptions()`) and `setColumns()`. Every field of EasyAdmin uses the trait, but a field of your own that implements the interface without it doesn't have them.
 
-PHPStan only resolves the classes a stub names if some stub declares them, so the extension also has empty stubs of the other EasyAdmin classes these refer to and of Symfony's `Expression`. Remove your own stubs of any class the extension stubs: PHPStan refuses a class declared twice.
+PHPStan only resolves the classes a stub names if some stub declares them, so the extension also has empty stubs of the other EasyAdmin classes these refer to and of Symfony's `Expression` and `TranslatableInterface`. Remove your own stubs of any class the extension stubs: PHPStan refuses a class declared twice.
 
 ## License
 
