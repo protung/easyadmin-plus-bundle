@@ -81,6 +81,9 @@ ignore = [
     { code = "invalid-type-cast", in = ["src/Controller/BaseCrudDtoController.php"] }, # 1 error
     { code = "invalid-callable", in = ["src/Controller/BaseCrudDtoController.php"] }, # 1 error
     { code = "mixed-operand", in = ["src/Controller/BaseCrudDtoController.php"] }, # 2 errors
+    # FileUploadState::getCurrentFiles() only returns the files that were not found as null since EasyAdmin 5.14, so the null check of BaseCrudDtoController's copy of processUploadedFiles() is redundant before
+    { code = "redundant-comparison", in = ["src/Controller/BaseCrudDtoController.php"] }, # 1 error before EasyAdmin 5.14
+    { code = "redundant-condition", in = ["src/Controller/BaseCrudDtoController.php"] }, # 1 error before EasyAdmin 5.14
     # BaseCrudDtoController copies the docblocks of EasyAdmin's handleFormRequest() and processUploadedFiles(), whose generic FormInterface comes from PHPStan's stubs, which Mago doesn't read
     { code = "excess-template-parameter", in = ["src/Controller/BaseCrudDtoController.php"] }, # 3 errors
     # BaseCrudDtoController's copy of processUploadedFiles() only runs since EasyAdmin 5.11.1, EasyAdmin 4.29 has neither FlysystemFile nor ReplacedFileBehavior nor the methods of FileUploadState that it calls
