@@ -487,7 +487,7 @@ abstract class BaseCrudDtoController extends BaseCrudController
     }
 
     /**
-     * A copy of AbstractCrudController::processUploadedFiles() of EasyAdmin 5.13.0, so copy it again when EasyAdmin
+     * A copy of AbstractCrudController::processUploadedFiles() of EasyAdmin 5.14.0, so copy it again when EasyAdmin
      * changes it. It only runs on EasyAdmin 5.11.1 and later: the older ones run their own, which deletes the removed
      * files right away, and the one of EasyAdmin 4.29 handles a different form state. phpstan.neon and mago.toml ignore
      * the errors of its EasyAdmin code.
@@ -533,7 +533,10 @@ abstract class BaseCrudDtoController extends BaseCrudController
             if ($state->hasCurrentFiles() && ($state->isDelete() || (!$state->isAddAllowed() && $state->hasUploadedFiles()))) {
                 if ($state->isDelete() || ReplacedFileBehavior::DELETE === $replacedFileBehavior) {
                     foreach ($state->getCurrentFiles() as $file) {
-                        $this->deleteFile($uploadDelete, $file);
+                        // the files that were not found are NULL
+                        if (null !== $file) {
+                            $this->deleteFile($uploadDelete, $file);
+                        }
                     }
                 }
                 $state->setCurrentFiles([]);
